@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798187862009,
+  "lastUpdate": 1798189020305,
   "repoUrl": "https://github.com/thomi137/swissqrust",
   "entries": {
     "Benchmark": [
@@ -271,6 +271,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "render_bill_to_svg",
             "value": 4857622.563636365,
+            "unit": "ns"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Thomas Prosser",
+            "email": "tp@thomit.com"
+          },
+          "committer": {
+            "name": "Thomas Prosser",
+            "email": "tp@thomit.com"
+          },
+          "id": "5124e31145c21f14564e78bee17f082dc9a02da7",
+          "message": "docs: add crates.io badge and correct Rust version",
+          "timestamp": "2026-12-25T08:55:33Z",
+          "url": "https://github.com/thomi137/swissqrust/commit/5124e31145c21f14564e78bee17f082dc9a02da7"
+        },
+        "date": 1798189019452,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "render_bill_to_pdf",
+            "value": 8338500.503333335,
+            "unit": "ns"
+          },
+          {
+            "name": "render_bill_to_svg",
+            "value": 4206147.233333333,
             "unit": "ns"
           }
         ]
