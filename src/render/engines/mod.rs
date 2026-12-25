@@ -4,8 +4,6 @@
  * https://opensource.org/licenses/MIT
  */
 
-use crate::render::FontMetrics;
-
 pub mod pdf;
 pub mod svg;
 

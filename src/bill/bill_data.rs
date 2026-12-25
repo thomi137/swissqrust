@@ -3,7 +3,6 @@
  * Licensed under MIT License
  * https://opensource.org/licenses/MIT
  */
-use std::error::Error;
 use std::fmt::{Display, Formatter};
 use std::fmt;
 use once_cell::sync::Lazy;

@@ -45,7 +45,7 @@ impl PDFBuilder{
      pub fn new() -> Self {
 
          let mut pdf = Pdf::new();
-         let mut ops= Vec::new();
+         let ops = Vec::new();
          let mut next_id = Ref::new(1);
          let content_id = next_id.bump();
          let content = Content::new();

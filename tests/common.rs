@@ -4,6 +4,9 @@
  * https://opensource.org/licenses/MIT
  */
 
+// Each test file compiles this module separately and uses only some helpers.
+#![allow(dead_code)]
+
 use swiss_qrust::{Address, BillData, Currency, ReferenceType};
 
 pub fn  crdt_address() -> Address {

@@ -4,7 +4,6 @@
  * https://opensource.org/licenses/MIT
  */
 
-use iced::widget::overlay::menu;
 use std::path::PathBuf;
 
 use iced::widget::{text, column, center, button, pick_list, row, container, svg};

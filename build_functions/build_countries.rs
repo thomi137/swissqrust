@@ -143,7 +143,6 @@ pub fn generate() {
 // ⚠️ DO NOT EDIT BY HAND
 
 use strum::{{
-    IntoEnumIterator,
     Display,
     EnumIter,
 }};
