@@ -30,6 +30,11 @@ pub struct InputBill {
     /// text on conversion. Providing both is an error.
     pub swico_bill_information: Option<InputSwicoBillInformation>,
     pub alternative_schemes: Option<[Option<String>; 2]>,
+    /// Accept a QR reference on a EUR bill, which IG v2.4 no longer allows.
+    /// Temporary: will be removed on 1 November 2027, when IG v2.3 expires, see
+    /// <https://github.com/thomi137/swissqrust/issues/3>.
+    #[serde(default)]
+    pub allow_eur_qr_reference: bool,
 }
 
 /// Dates are plain "YYYY-MM-DD" strings here (parsed in `TryFrom`) since

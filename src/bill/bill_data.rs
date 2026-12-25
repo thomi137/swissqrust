@@ -50,6 +50,8 @@ pub enum BillError{
     QrIbanRequiresQrReference,
     #[error("QR reference (QRR) requires a QR-IBAN")]
     QrReferenceRequiresQrIban,
+    #[error("QR reference (QRR) can only be used for CHF; for EUR use an IBAN with a Creditor Reference (SCOR) or without a reference")]
+    QrReferenceRequiresChf,
     #[error("Unstructured message and billing information together must not exceed 140 characters")]
     AdditionalInformationTooLong,
     #[error("Alternative procedure parameters must not exceed 100 characters")]
@@ -130,6 +132,88 @@ pub struct BillData {
         // Belongs to Further Information
         alternative_schemes: [Option<String>;2],
     ) -> Result<Self, BillError> {
+        Self::build(
+            iban,
+            creditor_address,
+            debtor_address,
+            currency,
+            amount,
+            reference_type,
+            unstructured_message,
+            bill_information,
+            alternative_schemes,
+            false,
+        )
+    }
+
+    /// Like [`BillData::new`], but accepts a QR reference on a EUR bill.
+    ///
+    /// IG v2.4 (2.10, 2.12.1) allows QR references for CHF only. IG v2.3 still
+    /// allows them for EUR and stays valid until November 2027. Use this only
+    /// if your bank still accepts such bills. Every other rule still applies.
+    ///
+    /// # Example
+    /// ```
+    /// # #![allow(deprecated)]
+    /// # use swiss_qrust::*;
+    /// let creditor = Address::new("Muster AG", Some("Am Wasser"), Some("1"), "3000", "Bern", "CH")?;
+    /// let bill = BillData::new_allowing_eur_qr_reference(
+    ///     "CH64 3196 1000 0044 2155 7".to_string(),
+    ///     creditor,
+    ///     None,
+    ///     Currency::EUR,
+    ///     Some("10.00".to_string()),
+    ///     ReferenceType::infer("000008207791225857421286694")?,
+    ///     None,
+    ///     None,
+    ///     [None, None],
+    /// )?;
+    /// assert_eq!(bill.currency, Currency::EUR);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    #[deprecated(
+        since = "0.4.0",
+        note = "temporary, will be removed on 1 November 2027, when IG v2.3 expires, see https://github.com/thomi137/swissqrust/issues/3"
+    )]
+    #[allow(clippy::too_many_arguments)]
+    pub fn new_allowing_eur_qr_reference(
+        iban: String,
+        creditor_address: Address,
+        debtor_address: Option<Address>,
+        currency: Currency,
+        amount: Option<String>,
+        reference_type: ReferenceType,
+        unstructured_message: Option<String>,
+        bill_information: Option<String>,
+        alternative_schemes: [Option<String>; 2],
+    ) -> Result<Self, BillError> {
+        Self::build(
+            iban,
+            creditor_address,
+            debtor_address,
+            currency,
+            amount,
+            reference_type,
+            unstructured_message,
+            bill_information,
+            alternative_schemes,
+            true,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn build(
+        iban: String,
+        creditor_address: Address,
+        debtor_address: Option<Address>,
+        currency: Currency,
+        amount: Option<String>,
+        reference_type: ReferenceType,
+        unstructured_message: Option<String>,
+        bill_information: Option<String>,
+        alternative_schemes: [Option<String>; 2],
+        allow_eur_qr_reference: bool,
+    ) -> Result<Self, BillError> {
 
         if let Some(ref amt) = amount {
             if !AMOUNT_REGEX.is_match(amt) {
@@ -180,10 +264,13 @@ pub struct BillData {
             (false, true) => return Err(BillError::QrReferenceRequiresQrIban),
             _ => {}
         }
-        // Spec v2.4 2.10 / 2.12.1 restricts QR-IBAN and QR reference to
-        // CHF, but v2.3 still allows EUR and stays valid until November
-        // 2027, so EUR + QRR is accepted until then.
-        // TODO: reject it once v2.3 expires - https://github.com/thomi137/swissqrust/issues/2
+        // Spec v2.4 2.10 / 2.12.1: QR-IBAN and QR reference are for CHF only.
+        // v2.3 still allows EUR and stays valid until November 2027, hence the
+        // opt-in.
+        // TODO: remove the opt-in on 1 November 2027 - https://github.com/thomi137/swissqrust/issues/3
+        if has_qr_reference && currency != Currency::CHF && !allow_eur_qr_reference {
+            return Err(BillError::QrReferenceRequiresChf);
+        }
 
         // Spec 4.1.1: character set restriction applies to all free-text fields.
         if let Some(ref msg) = unstructured_message {
@@ -264,7 +351,7 @@ impl TryFrom<InputBill> for BillData {
             (None, None) => None,
         };
 
-        BillData::new(
+        BillData::build(
             input.iban,
             creditor_address,
             debtor_address,
@@ -274,6 +361,7 @@ impl TryFrom<InputBill> for BillData {
             input.unstructured_message,
             bill_information,
             alternative_schemes,
+            input.allow_eur_qr_reference,
         )
     }
 }
@@ -377,11 +465,9 @@ mod tests {
         assert!(matches!(err, BillError::QrReferenceRequiresQrIban));
     }
 
-    /// Still allowed by IG v2.3 until November 2027, see
-    /// https://github.com/thomi137/swissqrust/issues/2.
     #[test]
-    fn qr_reference_in_eur_is_accepted_until_v2_3_expires() {
-        assert!(BillData::new(
+    fn qr_reference_in_eur_is_rejected() {
+        let err = BillData::new(
             QR_IBAN.to_string(),
             address(),
             None,
@@ -392,7 +478,90 @@ mod tests {
             None,
             [None, None],
         )
-        .is_ok());
+        .unwrap_err();
+
+        assert!(matches!(err, BillError::QrReferenceRequiresChf));
+    }
+
+    #[allow(deprecated)]
+    fn with_opt_in(iban: &str, currency: Currency, reference: ReferenceType) -> Result<BillData, BillError> {
+        BillData::new_allowing_eur_qr_reference(
+            iban.to_string(),
+            address(),
+            None,
+            currency,
+            None,
+            reference,
+            None,
+            None,
+            [None, None],
+        )
+    }
+
+    #[test]
+    fn opt_in_accepts_qr_reference_in_eur() {
+        let bill = with_opt_in(QR_IBAN, Currency::EUR, ReferenceType::QrRef(QRR.to_string())).unwrap();
+
+        assert_eq!(bill.currency, Currency::EUR);
+        assert_eq!(bill.reference_type, ReferenceType::QrRef(QRR.to_string()));
+    }
+
+    #[test]
+    fn opt_in_still_enforces_the_other_rules() {
+        let err = with_opt_in(PLAIN_IBAN, Currency::EUR, ReferenceType::QrRef(QRR.to_string())).unwrap_err();
+        assert!(matches!(err, BillError::QrReferenceRequiresQrIban));
+
+        let err = with_opt_in(QR_IBAN, Currency::EUR, ReferenceType::NoRef).unwrap_err();
+        assert!(matches!(err, BillError::QrIbanRequiresQrReference));
+
+        let bad_checksum = ReferenceType::QrRef("000008207791225857421286695".to_string());
+        let err = with_opt_in(QR_IBAN, Currency::EUR, bad_checksum).unwrap_err();
+        assert!(matches!(err, BillError::ReferenceError(ReferenceError::InvalidQrChecksum)));
+    }
+
+    #[test]
+    fn opt_in_does_not_change_a_chf_bill() {
+        let bill = BillData::new(
+            QR_IBAN.to_string(),
+            address(),
+            None,
+            Currency::CHF,
+            None,
+            ReferenceType::QrRef(QRR.to_string()),
+            None,
+            None,
+            [None, None],
+        )
+        .unwrap();
+
+        assert_eq!(with_opt_in(QR_IBAN, Currency::CHF, ReferenceType::QrRef(QRR.to_string())).unwrap(), bill);
+    }
+
+    #[test]
+    fn eur_opt_in_is_read_from_toml_and_defaults_to_false() {
+        let convert = |opt_in: &str| {
+            let toml = format!(
+                r#"
+                iban = "{QR_IBAN}"
+                currency = "EUR"
+                reference = "{QRR}"
+                {opt_in}
+
+                [creditor_address]
+                name = "Muster AG"
+                plz = "3000"
+                city = "Bern"
+                country = "CH"
+                "#
+            );
+            BillData::try_from(crate::parse_bill_data(&toml, "toml").unwrap())
+        };
+
+        assert!(convert("allow_eur_qr_reference = true").is_ok());
+        for opt_in in ["", "allow_eur_qr_reference = false"] {
+            let err = convert(opt_in).unwrap_err();
+            assert!(matches!(err, BillError::QrReferenceRequiresChf), "{opt_in:?}");
+        }
     }
 
     #[test]

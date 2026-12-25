@@ -21,6 +21,8 @@ So Java an Python versions, while more easily integratable, to my mind are just 
 
 Currently, the core (everyting in src) is producing valid Swiss QR payment slips.
 There are some rough edges and test cases that are not yet implemented.
+[COMPLIANCE.md](https://github.com/thomi137/swissqrust/blob/master/tests/data/six/COMPLIANCE.md) records how the
+library compares with the SIX Implementation Guidelines v2.4.
 
 ## Workspace layout
 
@@ -60,6 +62,25 @@ cargo packager --release
 It will compile to a release version and package it into a .dmg file for macOS.
 Currently, the developer does not have access to a windows or linux machine, so if you would like
 to help, please let him know. Or better yet, send a PR. Icons and assets are there and hooked up in `crates/gui/Cargo.toml`.
+
+## EUR bills
+
+Since version 2.4 of the SIX Implementation Guidelines, a QR reference can only be used on CHF bills.
+For EUR, use a normal IBAN with a Creditor Reference (`RF...`) or without a reference. A EUR bill with a
+QR reference is rejected.
+
+Version 2.3 still allows these bills and stays valid until November 2027. If you need them until then and
+your bank still accepts them, opt in at the top level of the input file (in TOML, before the first
+`[section]`):
+
+```toml
+currency = "EUR"
+allow_eur_qr_reference = true
+```
+
+In Rust, call `BillData::new_allowing_eur_qr_reference` instead of `BillData::new`. It is marked as
+deprecated because the opt-in is temporary: both forms will be removed on 1 November 2027, see
+[issue #3](https://github.com/thomi137/swissqrust/issues/3).
 
 ## Web (WASM)
 
