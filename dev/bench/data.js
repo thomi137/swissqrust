@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1785080320143,
+  "lastUpdate": 1798185701949,
   "repoUrl": "https://github.com/thomi137/swissqrust",
   "entries": {
     "Benchmark": [
@@ -209,6 +209,38 @@ window.BENCHMARK_DATA = {
           {
             "name": "render_bill_to_svg",
             "value": 4768674.029090909,
+            "unit": "ns"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Thomas Prosser",
+            "username": "thomi137",
+            "email": "thomas@prosser.ch"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "4a68a246ef859b92d322decbe8ede3540111d67a",
+          "message": "Merge pull request #1 from hedwig-corp/backport/six-ig-v2.4-compliance\n\nComply with SIX IG QR-bill v2.4: fixes, test vectors and report. The UI and the library do have different language files on purpose, since at the beginning, the Web was more of a showcase and it is the library which produces slips.",
+          "timestamp": "2026-12-25T07:58:39Z",
+          "url": "https://github.com/thomi137/swissqrust/commit/4a68a246ef859b92d322decbe8ede3540111d67a"
+        },
+        "date": 1798185701419,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "render_bill_to_pdf",
+            "value": 9180021.971666671,
+            "unit": "ns"
+          },
+          {
+            "name": "render_bill_to_svg",
+            "value": 4655633.747272729,
             "unit": "ns"
           }
         ]
