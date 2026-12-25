@@ -1,12 +1,17 @@
-# swissqrust
+<h1 align="center">swissqrust</h1>
 
-[![Crates.io](https://img.shields.io/crates/v/swiss_qrust.svg)](https://crates.io/crates/swiss_qrust)
-[![swiss_qrust](https://github.com/thomi137/swissqrust/actions/workflows/ci.yml/badge.svg)](https://github.com/thomi137/swissqrust/actions/workflows/ci.yml)
-[![Deploy Documentation](https://github.com/thomi137/swissqrust/actions/workflows/docs.yml/badge.svg)](https://github.com/thomi137/swissqrust/actions/workflows/docs.yml)
-[![codecov](https://codecov.io/gh/thomi137/swissqrust/branch/master/graph/badge.svg)](https://codecov.io/gh/thomi137/swissqrust)
-[![Benchmarks](https://github.com/thomi137/swissqrust/actions/workflows/bench.yml/badge.svg)](https://thomi137.github.io/swissqrust/dev/bench/)
-[![Rust 1.90.0+](https://img.shields.io/badge/rust-1.90.0+-orange.svg)](https://www.rust-lang.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<p align="center">
+  <a href="https://crates.io/crates/swiss_qrust"><img alt="Crates.io" src="https://img.shields.io/crates/v/swiss_qrust?logo=rust"></a>
+  <a href="https://github.com/thomi137/swissqrust/actions/workflows/docs.yml"><img alt="Documentation" src="https://img.shields.io/github/actions/workflow/status/thomi137/swissqrust/docs.yml?branch=master&amp;label=docs"></a>
+  <a href="https://www.rust-lang.org"><img alt="Rust 1.90.0+" src="https://img.shields.io/badge/rust-1.90.0+-orange"></a>
+  <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/thomi137/swissqrust/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/thomi137/swissqrust/ci.yml?branch=master&amp;label=CI"></a>
+  <a href="https://codecov.io/gh/thomi137/swissqrust"><img alt="Coverage" src="https://img.shields.io/codecov/c/github/thomi137/swissqrust/master?label=coverage"></a>
+  <a href="https://thomi137.github.io/swissqrust/dev/bench/"><img alt="Benchmarks" src="https://img.shields.io/github/actions/workflow/status/thomi137/swissqrust/bench.yml?branch=master&amp;label=benchmarks"></a>
+</p>
 
 # Swiss QR Payment Slips in Rust
 
