@@ -3,7 +3,7 @@ members = ["crates/cli", "crates/gui", "crates/web"]
 
 [package]
 name = "swiss_qrust"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 description = "Generate Swiss QR-bill (QR-Rechnung / QR-facture / QR-fattura) payment slips as PDF or SVG, per the Swiss Payment Standards implementation guidelines."
 license = "MIT"
@@ -11,6 +11,7 @@ repository = "https://github.com/thomi137/swissqrust"
 readme = "README.md"
 keywords = ["qr-bill", "swiss", "invoice", "pdf", "qrcode"]
 categories = ["finance", "rendering", "encoding"]
+exclude = ["/AGENTS.md", "/CLAUDE.md", "/blueprint/", "/.github/", "/.config/", "/scripts/"]
 
 [lib]
 name = "swiss_qrust"
