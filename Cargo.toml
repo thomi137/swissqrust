@@ -3,7 +3,7 @@ members = ["crates/cli", "crates/gui", "crates/web"]
 
 [package]
 name = "swiss_qrust"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2024"
 rust-version = "1.90"
 description = "Generate Swiss QR-bill (QR-Rechnung / QR-facture / QR-fattura) payment slips as PDF or SVG, per the Swiss Payment Standards implementation guidelines."
