@@ -77,7 +77,7 @@ const sel = {
   await page.click('[data-testid="download"]');
   await sleep(1500);
   const status = await page.evaluate((s) => document.querySelector(s)?.textContent, sel.status);
-  assert(status === 'PDF Downloaded!', `PDF download reports success (got ${JSON.stringify(status)})`);
+  assert(status === 'PDF téléchargé !', `PDF download reports success (got ${JSON.stringify(status)})`);
   const pdfPath = path.join(DOWNLOAD_DIR, 'Swiss-QR-Bill.pdf');
   assert(fs.existsSync(pdfPath) && fs.statSync(pdfPath).size > 1000, 'a real PDF file was written');
 

@@ -26,6 +26,10 @@ async function typeIban(page, iban) {
 (async () => {
   const { browser, page } = await launch();
 
+  // The app starts in German; the assertions below expect English.
+  await page.click('[data-testid="lang-En"]');
+  await sleep(100);
+
   let s = await refState(page);
   assert(s.value === '', 'reference starts empty for the seeded (normal) IBAN');
 
