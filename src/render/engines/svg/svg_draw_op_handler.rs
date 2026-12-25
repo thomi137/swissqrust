@@ -4,7 +4,7 @@
  * https://opensource.org/licenses/MIT
  */
 
-use svg::node::element::{Rectangle, Text as SvgText, Line as SvgLine};
+use svg::node::element::{Rectangle, Style, Text as SvgText, Line as SvgLine};
 use svg::Document;
 use qrcodegen::QrCode;
 use base64::{engine::general_purpose, Engine as _};
@@ -24,16 +24,17 @@ pub fn execute_bill_ops_svg (
     let reg_uri = get_font_data_uri(LIBERATION_SANS_REGULAR_TTF);
     let bold_uri = get_font_data_uri(LIBERATION_SANS_BOLD_TTF);
 
-    // 2. Create the CSS string
+    // 2. Create the CSS string. The fonts are embedded so that the slip does
+    // not depend on what is installed where it is viewed (spec 3.4 fonts).
     let font_css = format!(r#"
         @font-face {{
-            font-family: 'LiberationSans';
+            font-family: 'Liberation Sans';
             src: url('{}') format('truetype');
             font-weight: normal;
             font-style: normal;
         }}
         @font-face {{
-            font-family: 'LiberationSans';
+            font-family: 'Liberation Sans';
             src: url('{}') format('truetype');
             font-weight: bold;
             font-style: normal;
@@ -47,7 +48,8 @@ pub fn execute_bill_ops_svg (
         .set("width", "100%")
         .set("height", "100%")
         .set("preserveAspectRatio", "xMidYMid meet")
-        .set("class", "swiss-qr-preview");
+        .set("class", "swiss-qr-preview")
+        .add(Style::new(font_css));
 
     for op in ops.iter() {
         match op {
@@ -58,7 +60,7 @@ pub fn execute_bill_ops_svg (
                     .set("x", at.x.0)
                     .set("y", svg_y) // SVG is naturally top-left!
                     .set("font-size", &size.0 * MM_PER_PT) // viewport units (mm in this case)
-                    .set("font-family", "LiberationSans, Arial, sans-serif")
+                    .set("font-family", "Liberation Sans, Arial, sans-serif")
                     .set("font-weight", if *bold { "bold" } else { "normal" });
                 doc = doc.add(txt)
             },

@@ -14,9 +14,10 @@
 //! direction (scissors leaking into SVG, or disappearing from PDF).
 
 use std::convert::TryFrom;
+use base64::{engine::general_purpose::STANDARD, Engine as _};
 use swiss_qrust::pdf::render_bill_to_pdf;
 use swiss_qrust::svg::render_bill_to_svg;
-use swiss_qrust::{BillData, InputBill, Language};
+use swiss_qrust::{BillData, InputBill, Language, LIBERATION_SANS_BOLD_TTF, LIBERATION_SANS_REGULAR_TTF};
 
 fn sample_bill() -> BillData {
     let toml = std::fs::read_to_string("tests/data/valid_input/normal_slip_valid.toml").unwrap();
@@ -48,6 +49,28 @@ fn svg_output_is_well_formed_and_has_no_print_only_elements() {
     let lowercase = svg.to_lowercase();
     assert!(!lowercase.contains("zapf"), "SVG must not reference the scissors symbol's font");
     assert!(!lowercase.contains("scissor"), "SVG must not contain a scissors element");
+}
+
+#[test]
+fn svg_output_embeds_liberation_sans() {
+    let svg = render_bill_to_svg(&sample_bill(), Language::De).unwrap();
+
+    let fonts: Vec<Vec<u8>> = svg
+        .split("data:font/ttf;base64,")
+        .skip(1)
+        .map(|rest| {
+            let end = rest.find(|c: char| !(c.is_ascii_alphanumeric() || "+/=".contains(c))).unwrap();
+            STANDARD.decode(&rest[..end]).unwrap()
+        })
+        .collect();
+    assert_eq!(fonts, [LIBERATION_SANS_REGULAR_TTF, LIBERATION_SANS_BOLD_TTF]);
+
+    // The embedded fonts are only used if every text asks for that family.
+    assert_eq!(svg.matches("font-family: 'Liberation Sans';").count(), 2);
+    assert_eq!(
+        svg.matches("<text").count(),
+        svg.matches("font-family=\"Liberation Sans, Arial, sans-serif\"").count()
+    );
 }
 
 #[test]
