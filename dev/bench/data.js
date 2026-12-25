@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798189020305,
+  "lastUpdate": 1798189157799,
   "repoUrl": "https://github.com/thomi137/swissqrust",
   "entries": {
     "Benchmark": [
@@ -301,6 +301,36 @@ window.BENCHMARK_DATA = {
           {
             "name": "render_bill_to_svg",
             "value": 4206147.233333333,
+            "unit": "ns"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Thomas Prosser",
+            "email": "tp@thomit.com"
+          },
+          "committer": {
+            "name": "Thomas Prosser",
+            "email": "tp@thomit.com"
+          },
+          "id": "46e0f72052692ad518d99dab3129975a6f6af76a",
+          "message": "docs: tidy up README badges",
+          "timestamp": "2026-12-25T08:57:33Z",
+          "url": "https://github.com/thomi137/swissqrust/commit/46e0f72052692ad518d99dab3129975a6f6af76a"
+        },
+        "date": 1798189156873,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "render_bill_to_pdf",
+            "value": 9366512.985,
+            "unit": "ns"
+          },
+          {
+            "name": "render_bill_to_svg",
+            "value": 4592219.261818183,
             "unit": "ns"
           }
         ]
