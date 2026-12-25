@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["LineSeparator","QRBillError"],"fn":["encode_text_to_qr_code","qr_code"],"struct":["QRTextBuilder","QrBill","Version"]};
+window.SIDEBAR_ITEMS = {"constant":["MAX_QR_DATA_BYTES","MAX_QR_VERSION"],"enum":["LineSeparator","QRBillError"],"fn":["encode_text_to_qr_code","qr_code"],"struct":["QRTextBuilder","QrBill","Version"]};

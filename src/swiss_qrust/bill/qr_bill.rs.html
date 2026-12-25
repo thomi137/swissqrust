@@ -1,11 +1,11 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/bill/qr_bill.rs`."><title>qr_bill.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-17e0aaed.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="swiss_qrust" data-themes="" data-resource-suffix="" data-rustdoc-version="1.97.1 (8bab26f4f 2026-07-14)" data-channel="1.97.1" data-search-js="search-fd9372ac.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-fcd733ba.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">swiss_qrust/bill/</div>qr_bill.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">/*
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `src/bill/qr_bill.rs`."><title>qr_bill.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="swiss_qrust" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">swiss_qrust/bill/</div>qr_bill.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="comment">/*
 <a href=#2 id=2 data-nosnippet>2</a> * Copyright (c) 2026 Thomas Prosser
 <a href=#3 id=3 data-nosnippet>3</a> * Licensed under MIT License
 <a href=#4 id=4 data-nosnippet>4</a> * https://opensource.org/licenses/MIT
 <a href=#5 id=5 data-nosnippet>5</a> */
 <a href=#6 id=6 data-nosnippet>6</a>
 <a href=#7 id=7 data-nosnippet>7</a></span><span class="kw">use </span>std::fmt::{Display, Formatter};
-<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>qrcodegen::{QrCode, QrCodeEcc};
+<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>qrcodegen::{QrCode, QrCodeEcc, QrSegment, Version <span class="kw">as </span>QrVersion};
 <a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>thiserror::Error;
 <a href=#10 id=10 data-nosnippet>10</a><span class="kw">use crate</span>::{Address, BillData, ReferenceType};
 <a href=#11 id=11 data-nosnippet>11</a>
@@ -15,7 +15,7 @@
 <a href=#15 id=15 data-nosnippet>15</a>    </span>QrEncodingFailed,
 <a href=#16 id=16 data-nosnippet>16</a>}
 <a href=#17 id=17 data-nosnippet>17</a>
-<a href=#18 id=18 data-nosnippet>18</a><span class="doccomment">/// According to the [spec](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.3-de.pdf)
+<a href=#18 id=18 data-nosnippet>18</a><span class="doccomment">/// According to the [spec](https://www.six-group.com/dam/download/banking-services/standardization/qr-bill/ig-qr-bill-v2.4-de.pdf)
 <a href=#19 id=19 data-nosnippet>19</a>/// section 4.1.4, there are two allowed line separators.
 <a href=#20 id=20 data-nosnippet>20</a></span><span class="attr">#[derive(Debug, Default, Clone, PartialEq, Eq)]
 <a href=#21 id=21 data-nosnippet>21</a></span><span class="kw">pub enum </span>LineSeparator{
@@ -213,66 +213,84 @@
 <a href=#213 id=213 data-nosnippet>213</a>    }
 <a href=#214 id=214 data-nosnippet>214</a>}
 <a href=#215 id=215 data-nosnippet>215</a>
-<a href=#216 id=216 data-nosnippet>216</a><span class="kw">pub fn </span>encode_text_to_qr_code(qr_text: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;QrCode, QRBillError&gt; {
-<a href=#217 id=217 data-nosnippet>217</a>    QrCode::encode_text(qr_text, QrCodeEcc::Medium)
-<a href=#218 id=218 data-nosnippet>218</a>        .map_err(|<span class="kw">_</span>| QRBillError::QrEncodingFailed)
-<a href=#219 id=219 data-nosnippet>219</a>}
-<a href=#220 id=220 data-nosnippet>220</a>
-<a href=#221 id=221 data-nosnippet>221</a><span class="kw">pub fn </span>qr_code(bill: <span class="kw-2">&amp;</span>BillData) -&gt; <span class="prelude-ty">Result</span>&lt;QrCode, QRBillError&gt; {
-<a href=#222 id=222 data-nosnippet>222</a>    QrBill::new(bill)
-<a href=#223 id=223 data-nosnippet>223</a>        .and_then(|b| b.create_qr_text())
-<a href=#224 id=224 data-nosnippet>224</a>        .and_then(|txt| encode_text_to_qr_code(<span class="kw-2">&amp;</span>txt))
-<a href=#225 id=225 data-nosnippet>225</a>}
-<a href=#226 id=226 data-nosnippet>226</a>
-<a href=#227 id=227 data-nosnippet>227</a><span class="attr">#[cfg(test)]
-<a href=#228 id=228 data-nosnippet>228</a></span><span class="kw">mod </span>tests {
-<a href=#229 id=229 data-nosnippet>229</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#230 id=230 data-nosnippet>230</a>    <span class="kw">use crate</span>::{Address, Currency};
-<a href=#231 id=231 data-nosnippet>231</a>
-<a href=#232 id=232 data-nosnippet>232</a>    <span class="kw">fn </span>address() -&gt; Address {
-<a href=#233 id=233 data-nosnippet>233</a>        Address::new(<span class="string">"Health insurance fit&amp;kicking"</span>, <span class="prelude-val">Some</span>(<span class="string">"Am Wasser"</span>), <span class="prelude-val">Some</span>(<span class="string">"1"</span>), <span class="string">"3000"</span>, <span class="string">"Bern"</span>, <span class="string">"CH"</span>).unwrap()
-<a href=#234 id=234 data-nosnippet>234</a>    }
-<a href=#235 id=235 data-nosnippet>235</a>
-<a href=#236 id=236 data-nosnippet>236</a>    <span class="kw">fn </span>qr_bill_bill_data() -&gt; BillData {
-<a href=#237 id=237 data-nosnippet>237</a>        BillData::new(
-<a href=#238 id=238 data-nosnippet>238</a>            <span class="string">"CH64 3196 1000 0044 2155 7"</span>.to_string(),
-<a href=#239 id=239 data-nosnippet>239</a>            address(),
-<a href=#240 id=240 data-nosnippet>240</a>            <span class="prelude-val">None</span>,
-<a href=#241 id=241 data-nosnippet>241</a>            Currency::CHF,
-<a href=#242 id=242 data-nosnippet>242</a>            <span class="prelude-val">None</span>,
-<a href=#243 id=243 data-nosnippet>243</a>            ReferenceType::QrRef(<span class="string">"000008207791225857421286694"</span>.to_string()),
-<a href=#244 id=244 data-nosnippet>244</a>            <span class="prelude-val">None</span>,
-<a href=#245 id=245 data-nosnippet>245</a>            <span class="prelude-val">None</span>,
-<a href=#246 id=246 data-nosnippet>246</a>            [<span class="prelude-val">None</span>, <span class="prelude-val">None</span>],
-<a href=#247 id=247 data-nosnippet>247</a>        )
-<a href=#248 id=248 data-nosnippet>248</a>        .unwrap()
-<a href=#249 id=249 data-nosnippet>249</a>    }
-<a href=#250 id=250 data-nosnippet>250</a>
-<a href=#251 id=251 data-nosnippet>251</a>    <span class="attr">#[test]
-<a href=#252 id=252 data-nosnippet>252</a>    </span><span class="kw">fn </span>strd_bkg_inf_placeholder_preserves_alt_pmt_position_when_billing_info_absent() {
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="kw">let </span><span class="kw-2">mut </span>bill = qr_bill_bill_data();
-<a href=#254 id=254 data-nosnippet>254</a>        bill.alternative_schemes = [<span class="prelude-val">Some</span>(<span class="string">"eBill/B/sarah.beispiel@einfach-zahlen.ch"</span>.to_string()), <span class="prelude-val">None</span>];
-<a href=#255 id=255 data-nosnippet>255</a>
-<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">let </span>text = QrBill::new(<span class="kw-2">&amp;</span>bill).unwrap().create_qr_text().unwrap();
-<a href=#257 id=257 data-nosnippet>257</a>        <span class="kw">let </span>fields: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = text.split(<span class="string">"\r\n"</span>).collect();
-<a href=#258 id=258 data-nosnippet>258</a>
-<a href=#259 id=259 data-nosnippet>259</a>        <span class="kw">let </span>trailer_idx = fields.iter().position(|<span class="kw-2">&amp;</span>f| f == <span class="string">"EPD"</span>).unwrap();
-<a href=#260 id=260 data-nosnippet>260</a>        <span class="macro">assert_eq!</span>(
-<a href=#261 id=261 data-nosnippet>261</a>            fields[trailer_idx + <span class="number">1</span>], <span class="string">""</span>,
-<a href=#262 id=262 data-nosnippet>262</a>            <span class="string">"StrdBkgInf must be an empty placeholder (not omitted) when AltPmt follows"
-<a href=#263 id=263 data-nosnippet>263</a>        </span>);
-<a href=#264 id=264 data-nosnippet>264</a>        <span class="macro">assert_eq!</span>(fields[trailer_idx + <span class="number">2</span>], <span class="string">"eBill/B/sarah.beispiel@einfach-zahlen.ch"</span>);
-<a href=#265 id=265 data-nosnippet>265</a>    }
-<a href=#266 id=266 data-nosnippet>266</a>
-<a href=#267 id=267 data-nosnippet>267</a>    <span class="attr">#[test]
-<a href=#268 id=268 data-nosnippet>268</a>    </span><span class="kw">fn </span>strd_bkg_inf_omitted_when_nothing_follows() {
-<a href=#269 id=269 data-nosnippet>269</a>        <span class="kw">let </span>bill = qr_bill_bill_data();
-<a href=#270 id=270 data-nosnippet>270</a>
-<a href=#271 id=271 data-nosnippet>271</a>        <span class="kw">let </span>text = QrBill::new(<span class="kw-2">&amp;</span>bill).unwrap().create_qr_text().unwrap();
-<a href=#272 id=272 data-nosnippet>272</a>        <span class="macro">assert!</span>(text.ends_with(<span class="string">"EPD"</span>));
-<a href=#273 id=273 data-nosnippet>273</a>    }
-<a href=#274 id=274 data-nosnippet>274</a>}
-<a href=#275 id=275 data-nosnippet>275</a>
+<a href=#216 id=216 data-nosnippet>216</a><span class="doccomment">/// Spec 6.2: maximum Swiss QR Code data content, separators included. The
+<a href=#217 id=217 data-nosnippet>217</a>/// payload always contains CR/LF, so it is encoded in byte mode, where
+<a href=#218 id=218 data-nosnippet>218</a>/// version 25 at level M holds exactly this many UTF-8 bytes.
+<a href=#219 id=219 data-nosnippet>219</a></span><span class="kw">pub const </span>MAX_QR_DATA_BYTES: usize = <span class="number">997</span>;
+<a href=#220 id=220 data-nosnippet>220</a><span class="doccomment">/// Spec 6.2: largest QR code version a Swiss QR Code may use.
+<a href=#221 id=221 data-nosnippet>221</a></span><span class="kw">pub const </span>MAX_QR_VERSION: u8 = <span class="number">25</span>;
+<a href=#222 id=222 data-nosnippet>222</a>
+<a href=#223 id=223 data-nosnippet>223</a><span class="doccomment">/// Encodes the payload per spec 6.1/6.2: error correction level M (never
+<a href=#224 id=224 data-nosnippet>224</a>/// raised, which `QrCode::encode_text` would do when it fits), smallest
+<a href=#225 id=225 data-nosnippet>225</a>/// version, at most version 25.
+<a href=#226 id=226 data-nosnippet>226</a></span><span class="kw">pub fn </span>encode_text_to_qr_code(qr_text: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;QrCode, QRBillError&gt; {
+<a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span>segments = QrSegment::make_segments(qr_text);
+<a href=#228 id=228 data-nosnippet>228</a>    QrCode::encode_segments_advanced(
+<a href=#229 id=229 data-nosnippet>229</a>        <span class="kw-2">&amp;</span>segments,
+<a href=#230 id=230 data-nosnippet>230</a>        QrCodeEcc::Medium,
+<a href=#231 id=231 data-nosnippet>231</a>        QrVersion::MIN,
+<a href=#232 id=232 data-nosnippet>232</a>        QrVersion::new(MAX_QR_VERSION),
+<a href=#233 id=233 data-nosnippet>233</a>        <span class="prelude-val">None</span>,
+<a href=#234 id=234 data-nosnippet>234</a>        <span class="bool-val">false</span>,
+<a href=#235 id=235 data-nosnippet>235</a>    )
+<a href=#236 id=236 data-nosnippet>236</a>    .map_err(|<span class="kw">_</span>| QRBillError::QrEncodingFailed)
+<a href=#237 id=237 data-nosnippet>237</a>}
+<a href=#238 id=238 data-nosnippet>238</a>
+<a href=#239 id=239 data-nosnippet>239</a><span class="kw">pub fn </span>qr_code(bill: <span class="kw-2">&amp;</span>BillData) -&gt; <span class="prelude-ty">Result</span>&lt;QrCode, QRBillError&gt; {
+<a href=#240 id=240 data-nosnippet>240</a>    QrBill::new(bill)
+<a href=#241 id=241 data-nosnippet>241</a>        .and_then(|b| b.create_qr_text())
+<a href=#242 id=242 data-nosnippet>242</a>        .and_then(|txt| encode_text_to_qr_code(<span class="kw-2">&amp;</span>txt))
+<a href=#243 id=243 data-nosnippet>243</a>}
+<a href=#244 id=244 data-nosnippet>244</a>
+<a href=#245 id=245 data-nosnippet>245</a><span class="attr">#[cfg(test)]
+<a href=#246 id=246 data-nosnippet>246</a></span><span class="kw">mod </span>tests {
+<a href=#247 id=247 data-nosnippet>247</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#248 id=248 data-nosnippet>248</a>    <span class="kw">use crate</span>::{Address, Currency};
+<a href=#249 id=249 data-nosnippet>249</a>
+<a href=#250 id=250 data-nosnippet>250</a>    <span class="kw">fn </span>address() -&gt; Address {
+<a href=#251 id=251 data-nosnippet>251</a>        Address::new(<span class="string">"Health insurance fit&amp;kicking"</span>, <span class="prelude-val">Some</span>(<span class="string">"Am Wasser"</span>), <span class="prelude-val">Some</span>(<span class="string">"1"</span>), <span class="string">"3000"</span>, <span class="string">"Bern"</span>, <span class="string">"CH"</span>).unwrap()
+<a href=#252 id=252 data-nosnippet>252</a>    }
+<a href=#253 id=253 data-nosnippet>253</a>
+<a href=#254 id=254 data-nosnippet>254</a>    <span class="kw">fn </span>qr_bill_bill_data() -&gt; BillData {
+<a href=#255 id=255 data-nosnippet>255</a>        BillData::new(
+<a href=#256 id=256 data-nosnippet>256</a>            <span class="string">"CH64 3196 1000 0044 2155 7"</span>.to_string(),
+<a href=#257 id=257 data-nosnippet>257</a>            address(),
+<a href=#258 id=258 data-nosnippet>258</a>            <span class="prelude-val">None</span>,
+<a href=#259 id=259 data-nosnippet>259</a>            Currency::CHF,
+<a href=#260 id=260 data-nosnippet>260</a>            <span class="prelude-val">None</span>,
+<a href=#261 id=261 data-nosnippet>261</a>            ReferenceType::QrRef(<span class="string">"000008207791225857421286694"</span>.to_string()),
+<a href=#262 id=262 data-nosnippet>262</a>            <span class="prelude-val">None</span>,
+<a href=#263 id=263 data-nosnippet>263</a>            <span class="prelude-val">None</span>,
+<a href=#264 id=264 data-nosnippet>264</a>            [<span class="prelude-val">None</span>, <span class="prelude-val">None</span>],
+<a href=#265 id=265 data-nosnippet>265</a>        )
+<a href=#266 id=266 data-nosnippet>266</a>        .unwrap()
+<a href=#267 id=267 data-nosnippet>267</a>    }
+<a href=#268 id=268 data-nosnippet>268</a>
+<a href=#269 id=269 data-nosnippet>269</a>    <span class="attr">#[test]
+<a href=#270 id=270 data-nosnippet>270</a>    </span><span class="kw">fn </span>strd_bkg_inf_placeholder_preserves_alt_pmt_position_when_billing_info_absent() {
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="kw">let </span><span class="kw-2">mut </span>bill = qr_bill_bill_data();
+<a href=#272 id=272 data-nosnippet>272</a>        bill.alternative_schemes = [<span class="prelude-val">Some</span>(<span class="string">"eBill/B/sarah.beispiel@einfach-zahlen.ch"</span>.to_string()), <span class="prelude-val">None</span>];
+<a href=#273 id=273 data-nosnippet>273</a>
+<a href=#274 id=274 data-nosnippet>274</a>        <span class="kw">let </span>text = QrBill::new(<span class="kw-2">&amp;</span>bill).unwrap().create_qr_text().unwrap();
+<a href=#275 id=275 data-nosnippet>275</a>        <span class="kw">let </span>fields: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = text.split(<span class="string">"\r\n"</span>).collect();
 <a href=#276 id=276 data-nosnippet>276</a>
-<a href=#277 id=277 data-nosnippet>277</a>
+<a href=#277 id=277 data-nosnippet>277</a>        <span class="kw">let </span>trailer_idx = fields.iter().position(|<span class="kw-2">&amp;</span>f| f == <span class="string">"EPD"</span>).unwrap();
+<a href=#278 id=278 data-nosnippet>278</a>        <span class="macro">assert_eq!</span>(
+<a href=#279 id=279 data-nosnippet>279</a>            fields[trailer_idx + <span class="number">1</span>], <span class="string">""</span>,
+<a href=#280 id=280 data-nosnippet>280</a>            <span class="string">"StrdBkgInf must be an empty placeholder (not omitted) when AltPmt follows"
+<a href=#281 id=281 data-nosnippet>281</a>        </span>);
+<a href=#282 id=282 data-nosnippet>282</a>        <span class="macro">assert_eq!</span>(fields[trailer_idx + <span class="number">2</span>], <span class="string">"eBill/B/sarah.beispiel@einfach-zahlen.ch"</span>);
+<a href=#283 id=283 data-nosnippet>283</a>    }
+<a href=#284 id=284 data-nosnippet>284</a>
+<a href=#285 id=285 data-nosnippet>285</a>    <span class="attr">#[test]
+<a href=#286 id=286 data-nosnippet>286</a>    </span><span class="kw">fn </span>strd_bkg_inf_omitted_when_nothing_follows() {
+<a href=#287 id=287 data-nosnippet>287</a>        <span class="kw">let </span>bill = qr_bill_bill_data();
+<a href=#288 id=288 data-nosnippet>288</a>
+<a href=#289 id=289 data-nosnippet>289</a>        <span class="kw">let </span>text = QrBill::new(<span class="kw-2">&amp;</span>bill).unwrap().create_qr_text().unwrap();
+<a href=#290 id=290 data-nosnippet>290</a>        <span class="macro">assert!</span>(text.ends_with(<span class="string">"EPD"</span>));
+<a href=#291 id=291 data-nosnippet>291</a>    }
+<a href=#292 id=292 data-nosnippet>292</a>}
+<a href=#293 id=293 data-nosnippet>293</a>
+<a href=#294 id=294 data-nosnippet>294</a>
+<a href=#295 id=295 data-nosnippet>295</a>
 </code></pre></div></section></main></body></html>
